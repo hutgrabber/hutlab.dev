@@ -1,0 +1,65 @@
+---
+permalink: /socials/
+description: "Every place to find hutgrabber, on one dance floor."
+---
+{#- A page of its own: no site header, footer or stylesheet. Links come from
+    src/_data/socials.json. -#}
+{%- set links = socials | resolveSocials -%}
+{%- set pageTitle = site.author.handle + " · socials" -%}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{{ pageTitle }}</title>
+  <meta name="description" content="{{ description }}">
+  <meta name="author" content="{{ site.author.name }}">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0d0b12" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f4effb" media="(prefers-color-scheme: light)">
+  <link rel="canonical" href="{{ site.url }}{{ page.url }}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{ site.title }}">
+  <meta property="og:title" content="{{ pageTitle }}">
+  <meta property="og:description" content="{{ description }}">
+  <meta property="og:url" content="{{ site.url }}{{ page.url }}">
+  <meta property="og:image" content="{{ site.url }}/assets/images/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="{{ site.author.twitter }}">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/images/icon-192.png">
+  <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
+  <link rel="preload" href="/assets/fonts/vt323-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/css/socials.css?v={{ buildId }}">
+  <noscript><style>.ball { display: none; }</style></noscript>
+  <script src="/assets/js/socials.js?v={{ buildId }}" defer></script>
+</head>
+<body>
+  <canvas class="lights" id="lights" aria-hidden="true"></canvas>
+
+  <main>
+    <h1 class="sr-only">Find {{ site.author.handle }} online</h1>
+
+    <button class="ball" id="ball" type="button" aria-label="Moving lights" aria-pressed="true">
+      <canvas id="ball-canvas" width="96" height="88"></canvas>
+    </button>
+
+    <ul class="floor">
+      {%- for link in links %}
+      <li>
+        <a class="tile" href="{{ link.url }}" rel="me noopener">
+          <svg class="icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path d="{{ link.path }}"/></svg>
+          <span class="name">{{ link.name }}</span>
+        </a>
+      </li>
+      {%- endfor %}
+      {#- unlit tiles complete the last row, at two and at four columns #}
+      {%- for i in range(0, (4 - links.length % 4) % 4) %}
+      <li class="spare{% if loop.first and links.length % 2 %} spare-narrow{% endif %}" aria-hidden="true"></li>
+      {%- endfor %}
+    </ul>
+  </main>
+</body>
+</html>

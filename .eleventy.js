@@ -6,6 +6,7 @@ import headingIds from "./lib/markdown-heading-ids.js";
 import carousel from "./lib/markdown-carousel.js";
 import { flushCache } from "./lib/bookmark-meta.js";
 import { resolveEmbedCard } from "./lib/embed-cards.js";
+import { resolveSocials } from "./lib/pixel-icons.js";
 
 export default function (eleventyConfig) {
   eleventyConfig.addPlugin(syntaxHighlight);
@@ -135,6 +136,9 @@ export default function (eleventyConfig) {
       timeZone: "UTC",
     })
   );
+
+  // socials.json entries with their pixel icons, for /socials/
+  eleventyConfig.addFilter("resolveSocials", resolveSocials);
 
   eleventyConfig.addFilter("isoDate", (date) => new Date(date).toISOString());
 

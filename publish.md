@@ -355,6 +355,19 @@ in the post feed.
 **Change the navigation** — edit `src/_data/site.json` → `nav` array
 (label + url). Same file holds the site title, description, and author info.
 
+**Add a social link** — add an entry to `src/_data/socials.json`. `/socials/` shows
+them in that order:
+
+```json
+{ "name": "Instagram", "url": "https://instagram.com/you" }
+```
+
+The pixel icon comes from the link's domain; anything it doesn't know gets a globe.
+To choose one yourself, add `"icon": "email"` (the names are in `lib/pixel-icons.js`,
+and that's also where to draw a new one). Mind the comma between entries: a typo
+fails the deploy and the live page stays as it was. This list is separate from the
+buttons on the About page and from the `*.hutlab.dev` redirects in Cloudflare.
+
 **Search** — nothing to maintain. The index (`/search.json`) is rebuilt from all
 posts on every deploy; the homepage search box covers titles, tags, descriptions,
 and full post text.
