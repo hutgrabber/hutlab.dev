@@ -29,8 +29,23 @@
   --tones: 0.22 0.4 0.62; /* how strongly the background's cells are coloured */
 }
 
+/* data-theme comes from _includes/theme.njk. Without JavaScript the device's
+   setting decides on its own. */
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #11111b;
+  --surface: #1e1e2e;
+  --line: #313244;
+  --text: #cdd6f4;
+  --muted: #a6adc8;
+  --metal: #7f849c;
+  --shadow: rgb(0 0 0 / 0.4);
+  --strap-ink: #11111b;
+  --tones: 0.2 0.36 0.6;
+}
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme]) {
     --page: #11111b;
     --surface: #1e1e2e;
     --line: #313244;
@@ -60,8 +75,9 @@
 [data-accent="blue"]      { --pastel: #89b4fa; --deep: #1e66f5; }
 [data-accent="lavender"]  { --pastel: #b4befe; --deep: #7287fd; }
 [data-accent] { --accent: var(--deep); }
+:root[data-theme="dark"], [data-theme="dark"] [data-accent] { --accent: var(--pastel); }
 @media (prefers-color-scheme: dark) {
-  [data-accent] { --accent: var(--pastel); }
+  :root:not([data-theme]), :root:not([data-theme]) [data-accent] { --accent: var(--pastel); }
 }
 
 *, ::before, ::after { box-sizing: border-box; }

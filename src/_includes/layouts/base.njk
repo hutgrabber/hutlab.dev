@@ -76,12 +76,7 @@
   {%- if hasCarousel %}
   <link rel="stylesheet" href="/assets/css/carousel.css?v={{ buildId }}">
   {%- endif %}
-  <script>
-    (function () {
-      var t = localStorage.getItem("theme");
-      if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
-    })();
-  </script>
+  {% include "theme.njk" %}
 </head>
 <body>
   <a class="skip-link" href="#main">skip to content</a>
@@ -136,13 +131,7 @@
       card.replaceWith(wrap);
     });
 
-    document.getElementById("theme-toggle").addEventListener("click", function () {
-      var root = document.documentElement;
-      var current = root.getAttribute("data-theme") || "dark";
-      var next = current === "dark" ? "light" : "dark";
-      root.setAttribute("data-theme", next);
-      localStorage.setItem("theme", next);
-    });
+    document.getElementById("theme-toggle").addEventListener("click", toggleTheme);
   </script>
   {%- if hasCarousel %}
   <script src="/assets/js/carousel.js?v={{ buildId }}" defer></script>

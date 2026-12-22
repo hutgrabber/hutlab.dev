@@ -200,7 +200,7 @@
       if (Math.ceil(box.clientWidth / cell) !== cols || Math.ceil(box.clientHeight / cell) !== rows) refresh();
     }).observe(box);
     document.fonts.ready.then(refresh);
-    matchMedia("(prefers-color-scheme: dark)").addEventListener("change", refresh);
+    new MutationObserver(refresh).observe(root, { attributeFilter: ["data-theme"] });
     reduced.addEventListener("change", start);
     document.addEventListener("visibilitychange", start);
 

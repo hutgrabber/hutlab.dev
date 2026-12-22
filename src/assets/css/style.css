@@ -57,8 +57,8 @@
   color-scheme: dark;
 }
 
-/* dark is the site default regardless of OS preference; light is opt-in
-   via the header toggle, which stamps data-theme="light" on <html> */
+/* _includes/theme.njk stamps data-theme on <html>: the device's setting, or
+   what the header toggle says. Dark is what is left without JavaScript. */
 
 :root[data-theme="dark"] {
   --bg: #0d0b12;
@@ -94,7 +94,7 @@
   --muted: #6b6480;
   --accent: #7b41ae;
   --accent-strong: #5e2f88;
-  --prompt: #1e8f5a;
+  --prompt: #167346;
   --code-bg: #1a1526;
   --code-border: #322a4a;
   --code-text: #d8d4e4;
