@@ -1,175 +1,583 @@
-/* hutlab.dev/socials — the homepage terminal as a link picker. Loaded after
-   style.css, which supplies the colours, fonts, .terminal and .cursor. The
-   big icon in .stage is drawn by socials.js. */
+/* /socials/ only, which doesn't load style.css.
+   Colours are Catppuccin (catppuccin.com): Latte in light mode, Mocha in dark */
+
+@font-face {
+  font-family: "VT323";
+  src: url("/assets/fonts/vt323-latin.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/assets/fonts/jetbrains-mono-var.woff2") format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light dark;
+
+  --page: #e6e9ef;
+  --surface: #eff1f5;
+  --line: #ccd0da;
+  --text: #4c4f69;
+  --muted: #5c5f77;
+  --ink: #11111b;
+  --metal: #8c8fa1;
+  --shadow: rgb(76 79 105 / 0.16);
+  --strap-ink: #eff1f5;
+  --dither: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 10'%3E%3Cpath d='M0 0h1v1h-1zM4 0h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM6 2h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM7 5h1v1h-1zM0 6h1v1h-1zM2 6h1v1h-1zM4 6h1v1h-1zM6 6h1v1h-1zM1 7h1v1h-1zM3 7h1v1h-1zM5 7h1v1h-1zM7 7h1v1h-1zM0 8h8v1h-8zM0 9h2v1h-2zM3 9h3v1h-3zM7 9h1v1h-1z'/%3E%3C/svg%3E");
+  --tones: 0.22 0.4 0.62; /* how strongly the background's cells are coloured */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #11111b;
+    --surface: #1e1e2e;
+    --line: #313244;
+    --text: #cdd6f4;
+    --muted: #a6adc8;
+    --metal: #7f849c;
+    --shadow: rgb(0 0 0 / 0.4);
+    --strap-ink: #11111b;
+    --tones: 0.2 0.36 0.6;
+  }
+}
+
+/* The 14 accents, pastel from Mocha and deep from Latte. --accent is the one
+   that stands out against the page. */
+[data-accent="rosewater"] { --pastel: #f5e0dc; --deep: #dc8a78; }
+[data-accent="flamingo"]  { --pastel: #f2cdcd; --deep: #dd7878; }
+[data-accent="pink"]      { --pastel: #f5c2e7; --deep: #ea76cb; }
+[data-accent="mauve"]     { --pastel: #cba6f7; --deep: #8839ef; }
+[data-accent="red"]       { --pastel: #f38ba8; --deep: #d20f39; }
+[data-accent="maroon"]    { --pastel: #eba0ac; --deep: #e64553; }
+[data-accent="peach"]     { --pastel: #fab387; --deep: #fe640b; }
+[data-accent="yellow"]    { --pastel: #f9e2af; --deep: #df8e1d; }
+[data-accent="green"]     { --pastel: #a6e3a1; --deep: #40a02b; }
+[data-accent="teal"]      { --pastel: #94e2d5; --deep: #179299; }
+[data-accent="sky"]       { --pastel: #89dceb; --deep: #04a5e5; }
+[data-accent="sapphire"]  { --pastel: #74c7ec; --deep: #209fb5; }
+[data-accent="blue"]      { --pastel: #89b4fa; --deep: #1e66f5; }
+[data-accent="lavender"]  { --pastel: #b4befe; --deep: #7287fd; }
+[data-accent] { --accent: var(--deep); }
+@media (prefers-color-scheme: dark) {
+  [data-accent] { --accent: var(--pastel); }
+}
+
+*, ::before, ::after { box-sizing: border-box; }
+
+html {
+  background: var(--page);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
 
 body {
-  min-height: 100svh;
-  padding:
-    max(0.75rem, env(safe-area-inset-top))
-    max(0.75rem, env(safe-area-inset-right))
-    max(0.75rem, env(safe-area-inset-bottom))
-    max(0.75rem, env(safe-area-inset-left));
+  margin: 0;
+  color: var(--text);
+  font: 500 0.875rem/1.3 "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
 }
 
-/* phones: icon and handle on top, links, prompt */
-.socials {
-  --row: clamp(2.95rem, 7.6svh, 4rem);
-  --icon: 32px;                     /* multiples of 16 keep icon pixels square */
-  flex: 1;
-  display: grid;
-  grid-template:
-    "bar" auto
-    "stage" minmax(7.5rem, 1fr)
-    "links" auto
-    "open" auto / minmax(0, 1fr);
-  width: 100%;
-  max-width: 30rem;
-  margin: auto;
-}
-.socials .terminal-bar { grid-area: bar; }
-.socials .term-dot { flex: none; }
-.socials .term-title {
-  overflow: hidden;
-  text-decoration: none;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-@media (max-width: 22rem) {
-  .socials .term-title { letter-spacing: 0; }
-}
-.socials .term-title:hover { color: var(--accent-strong); }
+a { color: inherit; text-decoration: none; }
 
-.stage {
-  grid-area: stage;
-  position: relative;
-  overflow: hidden;
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
-.stage canvas {
-  position: absolute;
-  top: 0;
-  left: 0;
+
+/* ---- background: one canvas pixel per cell, scaled up. The gaps between
+   the cells are lines in the page's colour on top. ---- */
+
+.field {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 100vh;
+  height: 100lvh;
+  overflow: hidden;
+  pointer-events: none;
+}
+.field canvas {
+  display: block;
   image-rendering: pixelated;
 }
-
-.socials h1 {
-  grid-area: stage;
-  z-index: 1;
-  align-self: end;
-  margin: 0;
-  padding: 0 1rem 0.7rem;
-  font-size: 2.6rem;
-  line-height: 1;
+.field::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to right, var(--page) 1px, transparent 1px) 0 0 / var(--cell, 6px) 100%,
+    linear-gradient(to bottom, var(--page) 1px, transparent 1px) 0 0 / 100% var(--cell, 6px);
 }
 
-/* ---------- links ---------- */
+/* ---- layout. Phones first: badge on top, links below, and whatever height
+   is left over stays empty. ---- */
 
-.links {
-  grid-area: links;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--border);
-}
-.link {
+main {
+  --columns: var(--columns-phone);
+  --card: 112px;
+  --gap: 12px;
+  --icon: 48px;
+  --block: calc(var(--columns) * (var(--card) + var(--gap)) - var(--gap));
   position: relative;
   display: grid;
-  grid-template-columns: var(--icon) auto minmax(0, 1fr);
-  align-items: center;
-  gap: 1rem;
-  min-height: var(--row);
-  padding: 0.35rem 1rem;
-  color: var(--text);
-  text-decoration: none;
+  grid-template: auto 1fr / minmax(0, 1fr);
+  justify-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding:
+    0
+    max(20px, env(safe-area-inset-right))
+    max(28px, env(safe-area-inset-bottom))
+    max(20px, env(safe-area-inset-left));
+  overflow: hidden;
+  overflow: clip;
 }
-.link svg {
+
+.lanyard {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  padding-top: calc(env(safe-area-inset-top) + 48px);
+}
+
+nav {
+  position: relative;
+  align-self: center;
+  width: 100%;
+  margin-top: 52px;
+}
+
+.cards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--gap);
+  max-width: var(--block);
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+.cards li {
+  display: grid;
+  flex: 0 0 min(var(--card), (100% - (var(--columns) - 1) * var(--gap)) / var(--columns));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cards li { animation: pop 0.35s calc(var(--i) * 30ms) cubic-bezier(0.2, 0.9, 0.3, 1.3) backwards; }
+  @keyframes pop {
+    from { opacity: 0; transform: translateY(10px) scale(0.92); }
+  }
+}
+
+/* ---- link cards ---- */
+
+.card {
+  --x: 50%;
+  --y: -60px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 6px 13px;
+  border: 1px solid transparent;
+  border-radius: 18px;
+  /* the border takes the accent's colour near --x, --y: at the top, or where
+     the mouse is */
+  background:
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    radial-gradient(11em circle at var(--x) var(--y), var(--accent), transparent) border-box,
+    linear-gradient(var(--line), var(--line)) border-box;
+  box-shadow: 0 6px 18px -8px var(--shadow);
+  text-align: center;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 0.18s ease-out;
+}
+
+.icon {
+  position: relative;
+  display: grid;
+  place-items: center;
   width: var(--icon);
   height: var(--icon);
-  fill: var(--accent);
-}
-.link-name {
-  font-family: "VT323", "JetBrains Mono", monospace;
-  font-size: 1.7rem;
-  line-height: 1;
-}
-.link-host {
   overflow: hidden;
-  color: var(--muted);
-  font-size: 0.78rem;
-  text-align: right;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  border-radius: 28%;
+  background: var(--pastel);
+  color: var(--ink);
+  font: 400 calc(var(--icon) * 0.8)/1 "VT323", monospace;
+}
+.icon svg {
+  position: relative;
+  width: 52%;
+  height: 52%;
+  fill: currentColor;
 }
 
-/* the picked row: inverted, like any terminal menu */
-.link.is-on {
-  color: var(--bg);
+/* the same dither as the background, rising from the bottom edge */
+.icon::before,
+.photo::before {
+  --size: calc(var(--icon) / 16);
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--deep);
+  opacity: 0.4;
+  -webkit-mask: var(--dither) 0 100% / calc(8 * var(--size)) calc(10 * var(--size)) repeat-x;
+  mask: var(--dither) 0 100% / calc(8 * var(--size)) calc(10 * var(--size)) repeat-x;
+}
+
+.name {
+  max-width: 100%;
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+/* light on the card under the mouse */
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(9em circle at var(--x) var(--y), color-mix(in srgb, var(--accent) 26%, transparent), transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .card:hover::after { opacity: 1; }
+}
+
+.card.is-pressed {
+  transform: scale(0.95);
+  background:
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    linear-gradient(var(--accent), var(--accent)) border-box;
+}
+
+/* ---- the badge: sized in em, so its font-size scales all of it ---- */
+
+.strap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.strap path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 20px;
+}
+.strap path:first-child { stroke: color-mix(in srgb, var(--accent) 65%, var(--ink)); }
+.strap text {
+  display: none; /* a phone only has room for its last letter */
+  fill: var(--strap-ink);
+  font: 400 17px "VT323", monospace;
+  letter-spacing: 0.08em;
+}
+
+.badge {
+  position: relative;
+  width: 20em;
+  max-width: 100%;
+  height: 6.75em;
+  font-size: 16px;
+  transform-origin: 50% -1.4em;
+  cursor: grab;
+  touch-action: pan-y; /* "none" when there is nothing to scroll, see the script */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.badge.is-held { cursor: grabbing; }
+
+/* it drops in from above, so it stays out of sight until the script is there
+   to do that. If the script never comes, it shows after a moment anyway. */
+.js:not(.is-hung) .badge { animation: appear 0s 1.5s backwards; }
+@keyframes appear {
+  from { visibility: hidden; }
+}
+html:not(.js) .badge::before {
+  content: "";
+  position: absolute;
+  bottom: calc(100% + 1.2em);
+  left: calc(50% - 10px);
+  width: 20px;
+  height: 100vh;
   background: var(--accent);
 }
-.link.is-on svg { fill: currentColor; }
-.link.is-on .link-host { color: color-mix(in srgb, var(--bg) 82%, var(--accent)); }
-.link:active { background: var(--accent-strong); }
-.link:focus-visible {
-  outline: 2px dashed currentColor;
-  outline-offset: -5px;
-  border-radius: 0;
+html:not(.js) .turn { display: none; }
+
+.hook {
+  position: absolute;
+  top: -1.6em;
+  left: 50%;
+  z-index: 1;
+  width: 1.875em;
+  height: 2.5em;
+  margin-left: -0.9375em;
+  fill: var(--metal);
+}
+.loop { fill: none; stroke: var(--metal); stroke-width: 3; }
+
+.turner {
+  position: absolute;
+  inset: 0;
 }
 
-/* ---------- prompt ---------- */
-
-.open {
-  grid-area: open;
-  display: flex;
+.face {
+  position: absolute;
+  inset: 0;
+  display: grid;
   align-items: center;
-  margin: 0;
-  padding: 0.7rem 1rem 0.8rem;
-  border-top: 1px solid var(--border);
-  font-size: 0.85rem;
-  white-space: pre;
-}
-.open-url {
   overflow: hidden;
+  padding: 0.75em;
+  border: 1px solid var(--line);
+  border-radius: 1.1em;
+  background: var(--surface);
+  box-shadow: 0 1.2em 2.4em -0.8em var(--shadow);
+}
+.face[hidden] { display: none; }
+/* the slot the hook goes through */
+.face::after {
+  content: "";
+  position: absolute;
+  top: 0.45em;
+  left: 50%;
+  width: 2.6em;
+  height: 0.55em;
+  margin-left: -1.3em;
+  border-radius: 1em;
+  background: var(--page);
+  box-shadow: inset 0 1px 2px var(--shadow);
+}
+
+.front {
+  grid-template: "photo id" 1fr "photo home" auto / auto 1fr;
+  gap: 0.25em 0.9em;
+}
+.photo {
+  --icon: 4em;
+  position: relative;
+  grid-area: photo;
+  display: grid;
+  place-items: center;
+  width: 5.25em;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 0.6em;
+  background: var(--pastel);
+}
+/* the prize for grabbing all 14 */
+.is-complete .photo {
+  background: linear-gradient(
+    115deg,
+    #f5e0dc 7%, #f2cdcd 0 14%, #f5c2e7 0 21%, #cba6f7 0 28%, #f38ba8 0 36%, #eba0ac 0 43%, #fab387 0 50%,
+    #f9e2af 0 57%, #a6e3a1 0 64%, #94e2d5 0 71%, #89dceb 0 79%, #74c7ec 0 86%, #89b4fa 0 93%, #b4befe 0
+  );
+}
+.logo {
+  --skin: #8867b5;
+  position: relative;
+  width: 3.75em;
+  height: 3.1875em;
+}
+.ink { fill: var(--ink); }
+.skin { fill: var(--skin, var(--accent)); }
+.lids { visibility: hidden; }
+.is-blinking .lids { visibility: visible; }
+
+.home {
+  position: relative;
+  grid-area: home;
+  justify-self: start;
   color: var(--muted);
-  text-overflow: ellipsis;
+  font-size: 0.75em;
 }
-.open .prompt-glyph { margin-right: 0.6em; }
-.open .cursor { flex: none; }
-
-/* ---------- wider screens: links left, icon right ---------- */
-
-@media (min-width: 44rem) {
-  .socials {
-    --row: clamp(2.75rem, 7svh, 4rem);
-    flex: none;
-    grid-template:
-      "bar bar" auto
-      "title stage" auto
-      "links stage" 1fr
-      "open open" auto / minmax(0, 1fr) minmax(0, 1fr);
-    max-width: 58rem;
-  }
-  .stage { border-left: 1px solid var(--border); }
-  .socials h1 {
-    grid-area: title;
-    padding: 1.4rem 1.25rem 1.1rem;
-    font-size: 3.4rem;
-  }
-  .link, .open { padding-inline: 1.25rem; }
+.home::before { content: ""; position: absolute; inset: -0.9em -1em; }
+.id { grid-area: id; align-self: end; }
+.id h1 {
+  margin: 0;
+  font: 400 2.4em/0.8 "VT323", monospace;
+}
+.id p {
+  margin: 0.5em 0 0;
+  color: var(--muted);
+  font-size: 0.875em;
 }
 
-/* landscape phones: the handle moves back onto the icon's side */
-@media (min-width: 44rem) and (max-height: 32rem) {
-  .socials {
-    grid-template:
-      "bar bar" auto
-      "links stage" 1fr
-      "open open" auto / minmax(0, 1fr) minmax(0, 1fr);
-  }
-  .socials h1 { grid-area: stage; padding: 0 1.25rem 0.8rem; font-size: 2.6rem; }
-  .links { border-top: 0; }
+.turn {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.turn:focus-visible { outline-offset: -8px; border-radius: 16px; }
+.turn svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-/* big monitors */
-@media (min-width: 110rem) and (min-height: 62rem) {
-  html { font-size: 137.5%; }
-  .socials { --icon: 48px; }
+/* one cell per accent along the bottom edge, bright once it is grabbed */
+.strip {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  height: 0.375em;
+}
+.strip i { flex: 1; background: var(--accent); opacity: 0.25; }
+.strip .is-grabbed { opacity: 1; }
+
+.back {
+  grid-template-columns: 1fr auto;
+  gap: 0.4em;
+}
+.tally { margin: 0; color: var(--muted); font-size: 0.6875em; }
+.tally b {
+  display: block;
+  margin-bottom: 0.25em;
+  color: var(--text);
+  font: 400 2.5em/0.8 "VT323", monospace;
+  white-space: nowrap;
+}
+.album {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-self: end;
+  gap: 0.35em 0.22em;
+  width: 13.2em;
+  padding-bottom: 0.4em;
+}
+.album svg { width: 1.6667em; height: 1.4167em; opacity: 0.2; }
+.album .is-grabbed { opacity: 1; }
+
+/* ---- today's invader, on the cards' top edge ---- */
+
+.invader {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  width: 40px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.invader[hidden] { display: none; }
+.invader::before { content: ""; position: absolute; inset: -14px -10px 0; }
+.invader svg { display: block; width: 100%; height: 100%; shape-rendering: crispEdges; }
+
+/* ---- tablets held upright ---- */
+
+@media (min-width: 600px) and (max-width: 899.98px) and (min-height: 501px) {
+  main {
+    --columns: var(--columns-wide);
+    --card: 148px;
+    --gap: 16px;
+    --icon: 60px;
+  }
+  .lanyard { padding-top: 13vh; }
+  .strap text { display: block; }
+  .badge { font-size: 20px; }
+  .card { gap: 14px; padding: 22px 8px 18px; border-radius: 22px; }
+  .name { font-size: 0.875rem; }
+}
+
+/* ---- wide screens and phones on their side: the badge hangs next to the
+   links ---- */
+
+@media (min-width: 900px), (min-width: 540px) and (max-height: 500px) {
+  main {
+    --columns: var(--columns-wide);
+    --card: clamp(132px, 5vw + 84px, 204px);
+    --gap: calc(var(--card) * 0.1);
+    --icon: calc(var(--card) * 0.4);
+    grid-template: none / auto minmax(0, var(--block));
+    justify-content: center;
+    column-gap: clamp(64px, 9vw, 200px);
+    padding-bottom: 0;
+  }
+  .lanyard {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    width: auto;
+    height: 100vh;
+    height: 100svh;
+    padding-top: 6vh;
+  }
+  .strap text { display: block; }
+  nav { margin: 72px 0 56px; }
+  .card { gap: 1.1em; padding: 1.75em 0.6em 1.4em; border-radius: 1.5em; font-size: clamp(14px, 0.2vw + 11px, 17px); }
+  .name { font-size: 1em; }
+
+  .badge {
+    width: 18em;
+    height: 25.5em;
+    font-size: clamp(14px, 0.5vw + 8.5px, 21px);
+  }
+  .face { padding: 1.1em; }
+  .face::after { width: 3.4em; height: 0.7em; margin-left: -1.7em; }
+  .front {
+    grid-template: "home" 1.6em "photo" 1fr "id" auto / 1fr;
+    gap: 1em;
+    padding-bottom: 1.9em;
+  }
+  .photo { --icon: 6em; width: 100%; }
+  .logo { width: 11.25em; height: 9.5625em; }
+  .home { font-size: 0.875em; }
+  .id { align-self: auto; }
+  .id h1 { font-size: 3.9em; }
+  .id p { font-size: 1em; }
+  .strip { height: 0.625em; }
+  .back { grid-template: auto 1fr / 1fr; padding-top: 1.6em; }
+  .tally { font-size: 0.875em; }
+  .tally b { font-size: 3.6em; }
+  .album { align-self: center; gap: 1em; width: 100%; padding: 0; }
+  .album svg { width: 3.125em; height: 2.65625em; }
+}
+
+@media (min-width: 540px) and (max-height: 500px) {
+  main {
+    --columns: var(--columns-sideways);
+    --card: 96px;
+    --gap: 10px;
+    --icon: 42px;
+    column-gap: 40px;
+  }
+  .lanyard { padding-top: 24px; }
+  nav { margin: 44px 0 20px; }
+  .card { gap: 8px; padding: 12px 4px 10px; border-radius: 16px; font-size: 11.5px; }
+  .badge { font-size: 2.5vh; font-size: clamp(8px, 2.6svh, 11px); }
+  .strap path { stroke-width: 14px; }
+  .strap text { font-size: 13px; }
+  .home, .id p, .tally { font-size: 11px; }
+}
+
+@media (max-width: 359.98px) {
+  .badge { font-size: 14px; }
+  nav { margin-top: 44px; }
 }

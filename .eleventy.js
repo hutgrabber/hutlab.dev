@@ -6,7 +6,7 @@ import headingIds from "./lib/markdown-heading-ids.js";
 import carousel from "./lib/markdown-carousel.js";
 import { flushCache } from "./lib/bookmark-meta.js";
 import { resolveEmbedCard } from "./lib/embed-cards.js";
-import { resolveSocials } from "./lib/pixel-icons.js";
+import { FLAVORS, parseSocials, resolveSocials, socialsColumns } from "./lib/social-icons.js";
 
 export default function (eleventyConfig) {
   eleventyConfig.addPlugin(syntaxHighlight);
@@ -137,8 +137,14 @@ export default function (eleventyConfig) {
     })
   );
 
-  // socials.json entries with their pixel icons, for /socials/
+  // /socials/: socials.json becomes cards with a name, icon and colour. The
+  // file gets its own reader so a forgotten comma doesn't stop a deploy.
+  eleventyConfig.addDataExtension("json", (text, file) =>
+    file?.endsWith("socials.json") ? parseSocials(text) : JSON.parse(text)
+  );
   eleventyConfig.addFilter("resolveSocials", resolveSocials);
+  eleventyConfig.addFilter("socialsColumns", socialsColumns);
+  eleventyConfig.addGlobalData("flavors", FLAVORS);
 
   eleventyConfig.addFilter("isoDate", (date) => new Date(date).toISOString());
 

@@ -2,23 +2,25 @@
 permalink: /socials/
 description: "Everywhere to find hutgrabber."
 ---
-{#- One terminal window with the links in it: no site header, no footer.
-    The look comes from the site's own style.css; links come from
-    src/_data/socials.json. -#}
+{#- A full-screen page of its own, without the site's header and footer.
+    The links are in src/_data/socials.json; lib/social-icons.js gives each
+    one its name, icon and colour. -#}
 {%- set links = socials | resolveSocials -%}
+{%- set columns = links.length | socialsColumns -%}
 {%- set pageTitle = site.author.handle + " · socials" -%}
 <!doctype html>
-<html lang="en">
+<html lang="en" data-accent="{{ flavors[0] }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{{ pageTitle }}</title>
   <meta name="description" content="{{ description }}">
   <meta name="author" content="{{ site.author.name }}">
-  <meta name="theme-color" content="#0d0b12" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#faf9fc" media="(prefers-color-scheme: light)">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#11111b" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#e6e9ef" media="(prefers-color-scheme: light)">
   <link rel="canonical" href="{{ site.url }}{{ page.url }}">
-  <meta property="og:type" content="website">
+  <meta property="og:type" content="profile">
   <meta property="og:site_name" content="{{ site.title }}">
   <meta property="og:title" content="{{ pageTitle }}">
   <meta property="og:description" content="{{ description }}">
@@ -33,44 +35,98 @@ description: "Everywhere to find hutgrabber."
   <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
   <link rel="preload" href="/assets/fonts/vt323-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/jetbrains-mono-var.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/css/style.css?v={{ buildId }}">
   <link rel="stylesheet" href="/assets/css/socials.css?v={{ buildId }}">
   <script>
-    // this page follows the device's light/dark setting, live
-    (function () {
-      var light = matchMedia("(prefers-color-scheme: light)");
-      function apply() { document.documentElement.dataset.theme = light.matches ? "light" : "dark"; }
-      apply();
-      light.addEventListener("change", apply);
-    })();
+    /* Today's colour, set before anything is drawn. There are {{ flavors.length }}, and visitors
+       collect one a day: theirs is the next one they don't have yet. */
+    (function (root, flavors) {
+      var now = new Date(), saved = {};
+      try { saved = JSON.parse(localStorage.getItem("socials")) || {}; } catch (e) {}
+      var got = Array.isArray(saved.got) ? saved.got.filter(function (f) { return flavors.includes(f); }) : [];
+      var day = Math.floor((now - now.getTimezoneOffset() * 6e4) / 864e5);
+      var grabbed = saved.day === day && got.length > 0;
+      var next = flavors.map(function (f, i) { return flavors[(day + i) % flavors.length]; });
+      root.dataset.accent = grabbed ? got[got.length - 1]
+        : next.find(function (f) { return !got.includes(f); }) || next[0];
+      root.classList.add("js");
+      window.socials = { flavors: flavors, got: got, day: day, grabbed: grabbed };
+    })(document.documentElement, {{ flavors | dump | safe }});
   </script>
   <script src="/assets/js/socials.js?v={{ buildId }}" defer></script>
 </head>
 <body>
-  <main class="terminal socials">
-    <div class="terminal-bar">
-      <span class="term-dot"></span><span class="term-dot"></span><span class="term-dot"></span>
-      <a class="term-title" href="/" aria-label="{{ site.domain }} home">{{ site.author.handle }}@{{ site.domain }}:~/socials</a>
-    </div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="invader" viewBox="0 0 20 17">
+      <path class="ink" d="M3 0H6V1H9V3H11V1H14V0H17V2H18V4H20V10H19V11H18V13H15V14H17V17H14V15H11V13H9V15H6V17H3V14H5V13H2V11H1V10H0V4H2V2H3z"/>
+      <path class="skin" d="M4 1H5V2H4zM15 1H16V2H15zM7 2H8V4H12V2H13V4H14V5H15V6H16V9H18V10H16V12H14V14H12V12H8V14H6V12H4V10H2V9H4V6H5V5H6V4H7zM3 3H5V4H4V5H3zM15 3H17V5H16V4H15zM1 5H2V9H1zM18 5H19V9H18zM6 7V10H8V7zM12 7V10H14V7zM4 15H5V16H4zM15 15H16V16H15z"/>
+      <path class="skin lids" d="M6 7h2v1h-2zM6 9h2v1h-2zM12 7h2v1h-2zM12 9h2v1h-2z"/>
+    </symbol>
+    <symbol id="invader-step" viewBox="0 0 20 17">
+      <path class="ink" d="M3 0H6V1H9V3H11V1H14V0H17V2H18V4H20V10H19V11H18V13H15V17H12V15H11V13H9V15H8V17H5V13H2V11H1V10H0V4H2V2H3z"/>
+      <path class="skin" d="M4 1H5V2H4zM15 1H16V2H15zM7 2H8V4H12V2H13V4H14V5H15V6H16V9H18V10H16V12H14V14H12V12H8V14H6V12H4V10H2V9H4V6H5V5H6V4H7zM3 3H5V4H4V5H3zM15 3H17V5H16V4H15zM1 5H2V9H1zM18 5H19V9H18zM6 7V10H8V7zM12 7V10H14V7zM6 15H7V16H6zM13 15H14V16H13z"/>
+    </symbol>
+    <symbol id="turn" viewBox="0 0 24 24">
+      <path d="M4 10.5A8 8 0 0 1 18.5 7M20 13.5A8 8 0 0 1 5.5 17M19 3v4.5h-4.5M5 21v-4.5h4.5"/>
+    </symbol>
+  </svg>
 
-    <div class="stage" aria-hidden="true"><canvas></canvas></div>
-    <h1>{{ site.author.handle }}</h1>
+  <div class="field" aria-hidden="true"><canvas></canvas></div>
 
-    <ul class="links">
-      {%- for link in links %}
-      <li>
-        <a class="link{% if loop.first %} is-on{% endif %}" href="{{ link.url }}" rel="me noopener">
-          <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path d="{{ link.path }}"/></svg>
-          <span class="link-name">{{ link.name }}</span>
-          <span class="link-host" aria-hidden="true">{{ link.host }}</span>
-        </a>
-      </li>
-      {%- endfor %}
-    </ul>
+  <main style="--columns-wide: {{ columns.wide }}; --columns-phone: {{ columns.phone }}; --columns-sideways: {{ columns.sideways }}">
+    <header class="lanyard">
+      <svg class="strap" aria-hidden="true">
+        <path/>
+        <path id="strap"/>
+        <text dy="0.3em"><textPath href="#strap" startOffset="100%" text-anchor="end">
+          {%- for i in range(0, 12) %}{{ site.domain }} · {% endfor -%}
+        </textPath></text>
+      </svg>
+      <div class="badge">
+        <svg class="hook" viewBox="0 0 30 40" aria-hidden="true">
+          <rect x="3" width="24" height="11" rx="2"/>
+          <path d="M12 11h6v5h-6z"/>
+          <rect class="loop" x="9" y="16" width="12" height="20" rx="6"/>
+        </svg>
+        <div class="turner">
+          <div class="face front">
+            <a class="home" href="/">{{ site.domain }}</a>
+            <button class="turn" type="button" aria-label="Turn the badge over"><svg aria-hidden="true"><use href="#turn"/></svg></button>
+            <div class="photo"><svg class="logo" aria-hidden="true"><use href="#invader"/></svg></div>
+            <div class="id">
+              <h1>{{ site.author.handle }}</h1>
+              <p>{{ site.author.name }}</p>
+            </div>
+            <div class="strip" aria-hidden="true">
+              {%- for flavor in flavors %}<i data-accent="{{ flavor }}"></i>{% endfor -%}
+            </div>
+          </div>
+          <div class="face back" hidden>
+            <p class="tally" id="tally"><b>0 of {{ flavors.length }}</b> <span>one new invader a day</span></p>
+            <button class="turn" type="button" aria-label="Turn the badge back" aria-describedby="tally"><svg aria-hidden="true"><use href="#turn"/></svg></button>
+            <div class="album" aria-hidden="true">
+              {%- for flavor in flavors %}<svg data-accent="{{ flavor }}"><use href="#invader"/></svg>{% endfor -%}
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
 
-    <p class="open" aria-hidden="true">
-      <span class="prompt-glyph">$</span>open <span class="open-url">{{ links[0].label }}</span><span class="cursor"></span>
-    </p>
+    <nav aria-label="Social links">
+      <button class="invader" type="button" aria-label="Grab today's invader" hidden><svg aria-hidden="true"><use href="#invader"/></svg></button>
+      <ul class="cards">
+        {%- for link in links %}
+        <li style="--i: {{ loop.index0 }}">
+          <a class="card" href="{{ link.url }}" rel="me noopener" data-accent="{{ link.accent }}">
+            <span class="icon" aria-hidden="true">
+              {%- if link.icon %}<svg viewBox="{{ link.icon.viewBox }}">{{ link.icon.body | safe }}</svg>
+              {%- else %}{{ link.letter }}{% endif -%}
+            </span>
+            <span class="name">{{ link.name }}</span>
+          </a>
+        </li>
+        {%- endfor %}
+      </ul>
+    </nav>
   </main>
 </body>
 </html>

@@ -355,18 +355,29 @@ in the post feed.
 **Change the navigation** — edit `src/_data/site.json` → `nav` array
 (label + url). Same file holds the site title, description, and author info.
 
-**Add a social link** — add an entry to `src/_data/socials.json`. `/socials/` shows
-them in that order:
+**Add a social link** — paste the URL on a line of its own in
+[`src/_data/socials.json`](https://github.com/hutgrabber/hutlab.dev/edit/master/src/_data/socials.json)
+and commit. `/socials/` shows the links in that order; the name, logo and colour come
+from the domain. To choose any of those yourself, use the long form (only `url` is
+required):
 
 ```json
-{ "name": "Instagram", "url": "https://instagram.com/you" }
+[
+  "https://github.com/hutgrabber",
+  { "url": "https://example.org/you", "name": "My thing", "icon": "mastodon", "color": "teal" }
+]
 ```
 
-The pixel icon comes from the link's domain; anything it doesn't know gets a globe.
-To choose one yourself, add `"icon": "email"` (the names are in `lib/pixel-icons.js`,
-and that's also where to draw a new one). Mind the comma between entries: a typo
-fails the deploy and the live page stays as it was. This list is separate from the
-buttons on the About page and from the `*.hutlab.dev` redirects in Cloudflare.
+- **`icon`** — a name from [simpleicons.org](https://simpleicons.org) (3,400+ logos) or a
+  file in `src/icons/`. To add a logo, save a one-colour SVG there: `src/icons/example.svg`
+  is picked up for `example.org`. `link` is a plain chain link. A site without a logo
+  gets its first letter.
+- **`color`** — one of the 14 [Catppuccin](https://catppuccin.com/palette) accents.
+
+A forgotten comma is read anyway and a line that isn't a web address is left out, both
+with a warning on the deploy's page under Actions. If the file can't be read at all, the
+deploy fails and the live page stays as it was. This list is separate from the buttons
+on the About page and from the `*.hutlab.dev` redirects in Cloudflare.
 
 **Search** — nothing to maintain. The index (`/search.json`) is rebuilt from all
 posts on every deploy; the homepage search box covers titles, tags, descriptions,
