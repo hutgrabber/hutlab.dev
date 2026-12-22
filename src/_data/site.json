@@ -15,6 +15,6 @@
     { "label": "posts", "url": "/" },
     { "label": "author", "url": "/author/" },
     { "label": "about", "url": "/about-me/" },
-    { "label": "linkedin", "url": "https://linkedin.com/in/hutgrabber", "external": true }
+    { "label": "socials", "url": "/socials/" }
   ]
 }
