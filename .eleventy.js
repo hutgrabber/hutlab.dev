@@ -1,3 +1,4 @@
+import Image from "@11ty/eleventy-img";
 import syntaxHighlight from "@11ty/eleventy-plugin-syntaxhighlight";
 import callouts from "./lib/markdown-callouts.js";
 import bookmarks from "./lib/markdown-bookmarks.js";
@@ -198,6 +199,25 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter("readingTime", (words) => {
     const minutes = Math.max(1, Math.round(words / 220));
     return `${minutes} min read`;
+  });
+
+  // Small WebP versions of a post's cover for list pages (homepage, tag pages).
+  // The original file stays in use for the post itself and social previews.
+  eleventyConfig.addShortcode("coverThumb", async (src) => {
+    const stats = await Image(`./src${src}`, {
+      widths: [400, 800],
+      formats: ["webp"],
+      outputDir: "./_site/assets/thumbs/",
+      urlPath: "/assets/thumbs/",
+    });
+    // 240px, not the 200px column: wide covers are cropped to 3:2, so they
+    // render wider than their box
+    return Image.generateHTML(stats, {
+      alt: "",
+      loading: "lazy",
+      decoding: "async",
+      sizes: "(max-width: 560px) 100vw, 240px",
+    });
   });
 
   eleventyConfig.addShortcode("year", () => String(new Date().getFullYear()));

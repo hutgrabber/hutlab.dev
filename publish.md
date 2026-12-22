@@ -146,7 +146,8 @@ Rules of thumb:
 - On phones, pairs stack full-width; quadrants stay 2×2.
 - RSS readers see the images as normal sequential figures.
 
-**Images are served as-is — no auto-resizing.** You must provide properly-sized
+**Images are served as-is — no auto-resizing** (the one exception: small cover
+thumbnails for the homepage and tag pages are generated at build time). You must provide properly-sized
 images before uploading. CSS scales them responsively, but won't crop — and a
 small source will upscale and look soft at 800px. Recommended dimensions:
 

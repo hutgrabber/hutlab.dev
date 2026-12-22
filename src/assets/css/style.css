@@ -447,6 +447,7 @@ h1, h2, h3 {
 .post-item-thumb img {
   display: block;
   width: 100%;
+  height: auto; /* let aspect-ratio win over the height attribute */
   aspect-ratio: 3 / 2;
   object-fit: cover;
   border-radius: 8px;

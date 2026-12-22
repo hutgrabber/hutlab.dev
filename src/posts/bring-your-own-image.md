@@ -16,8 +16,6 @@ Creating instances with your custom VM image in the cloud.
 
 There are several cloud providers out there which give you various cloud services from IaaS to SaaS. These days, everything in the cloud is a service which mostly proves to be very useful for various kinds of use cases. In this document we will attempt to lay out ways in which custom VM images can be created, and uploaded to Cloud Service Providers which can then be used to create virtual machine instances on their platform. The specific issue I was facing with the ENPM634 class is that the VMs that are given to the students can only be run on x86\_64 systems. Since I have an M1 Mac which is ARM based, there is only one other option, which is to upload the image to the cloud and boot it there so that it can be used as the course demands.
 
-<figure class="figure"><img alt="" class="kg-image" loading="lazy" src="/images/2024-09-14-byo-image/cloud-illustration.jpg"/></figure>
-
 Here is a summary of the steps that we will be following:  
 1. Getting hold of the `.ova` files.  
 2. Unpacking the `.ova` file to get the `.vmdk` file.  
@@ -199,7 +197,7 @@ It is with this caution that I **VERY STRONGLY RECOMMEND** that you create a fir
 4. Add TCP/UDP inbound rules.
 5. Add TCP/UDP outbound rules.
 
-<figure class="figure"><img alt="" class="kg-image" loading="lazy" src="/images/2024-09-14-byo-image/ccna-joke.jpg"/></figure>
+<figure class="figure"><img alt="Joke certificate for a &quot;Cicso Certified Network Engineer&quot;, made out to Your Name" class="kg-image" loading="lazy" src="/images/2024-09-14-byo-image/ccna-joke.png"/></figure>
 
 To get your IPv4 you can use this nifty little command I have created. You can also alias it to something and put it in your ZSHRC file to always get your public IP by snapping your fingers:
 
