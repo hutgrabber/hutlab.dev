@@ -1,283 +1,175 @@
-/* hutlab.dev/socials — a pixel disco. The links are the dance floor.
-   Follows the device's light/dark setting; the site's own theme toggle
-   doesn't apply here. Motion lives in socials.js, except the floor's pulse. */
-
-@font-face {
-  font-family: "VT323";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/assets/fonts/vt323-latin.woff2") format("woff2");
-}
-
-:root {
-  color-scheme: dark light;
-
-  --u: 4px;               /* one pixel of tile edge */
-  --ball-px: 3px;         /* one pixel of the ball */
-  --icon: 64px;           /* keep to multiples of 16 so icon pixels stay square */
-  --tile-w: clamp(9rem, 21vw, 15rem);
-  --tile-h: clamp(6.25rem, 23svh, 13rem);
-
-  /* the seven gel colours: tiles cycle through them, socials.js reads them */
-  --gel-1: #ff6fae;
-  --gel-2: #ffa25c;
-  --gel-3: #ffdc5e;
-  --gel-4: #6fe3a1;
-  --gel-5: #62d9f2;
-  --gel-6: #86a8ff;
-  --gel-7: #bd8cff;
-
-  --ink: #140d22;
-  --shade: #3a1060;
-  --room: #0d0b12;
-  --room-2: #1a1230;
-  --spare: #1b1430;
-  --spare-edge: #2a2046;
-  --focus: #ffffff;
-}
-
-@media (prefers-color-scheme: light) {
-  :root {
-    --gel-1: #ff8dbd;
-    --gel-2: #ffb273;
-    --gel-3: #ffdd66;
-    --gel-4: #7ee2a8;
-    --gel-5: #7adcf0;
-    --gel-6: #9db8ff;
-    --gel-7: #c9a1ff;
-
-    --ink: #241736;
-    --shade: #6a35a8;
-    --room: #f4effb;
-    --room-2: #ffffff;
-    --spare: #e6dcf3;
-    --spare-edge: #d5c7e8;
-    --focus: #5e2f88;
-  }
-}
-
-* { box-sizing: border-box; }
-
-html {
-  background: var(--room);
-  -webkit-text-size-adjust: 100%;
-}
+/* hutlab.dev/socials — the homepage terminal as a link picker. Loaded after
+   style.css, which supplies the colours, fonts, .terminal and .cursor. The
+   big icon in .stage is drawn by socials.js. */
 
 body {
-  margin: 0;
   min-height: 100svh;
-  color: var(--ink);
-  font-family: "VT323", ui-monospace, Menlo, Consolas, monospace;
-  -webkit-tap-highlight-color: transparent;
+  padding:
+    max(0.75rem, env(safe-area-inset-top))
+    max(0.75rem, env(safe-area-inset-right))
+    max(0.75rem, env(safe-area-inset-bottom))
+    max(0.75rem, env(safe-area-inset-left));
 }
 
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
+/* phones: icon and handle on top, links, prompt */
+.socials {
+  --row: clamp(2.95rem, 7.6svh, 4rem);
+  --icon: 32px;                     /* multiples of 16 keep icon pixels square */
+  flex: 1;
+  display: grid;
+  grid-template:
+    "bar" auto
+    "stage" minmax(7.5rem, 1fr)
+    "links" auto
+    "open" auto / minmax(0, 1fr);
+  width: 100%;
+  max-width: 30rem;
+  margin: auto;
+}
+.socials .terminal-bar { grid-area: bar; }
+.socials .term-dot { flex: none; }
+.socials .term-title {
   overflow: hidden;
-  clip-path: inset(50%);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 22rem) {
+  .socials .term-title { letter-spacing: 0; }
+}
+.socials .term-title:hover { color: var(--accent-strong); }
+
+.stage {
+  grid-area: stage;
+  position: relative;
+  overflow: hidden;
+}
+.stage canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  image-rendering: pixelated;
+}
+
+.socials h1 {
+  grid-area: stage;
+  z-index: 1;
+  align-self: end;
+  margin: 0;
+  padding: 0 1rem 0.7rem;
+  font-size: 2.6rem;
+  line-height: 1;
+}
+
+/* ---------- links ---------- */
+
+.links {
+  grid-area: links;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--border);
+}
+.link {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--icon) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  min-height: var(--row);
+  padding: 0.35rem 1rem;
+  color: var(--text);
+  text-decoration: none;
+}
+.link svg {
+  width: var(--icon);
+  height: var(--icon);
+  fill: var(--accent);
+}
+.link-name {
+  font-family: "VT323", "JetBrains Mono", monospace;
+  font-size: 1.7rem;
+  line-height: 1;
+}
+.link-host {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-align: right;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* ---------- the room ---------- */
-
-.lights {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100lvh;
-  background: radial-gradient(ellipse 75% 60% at 50% 18%, var(--room-2), var(--room));
-  image-rendering: pixelated;
-  pointer-events: none;
+/* the picked row: inverted, like any terminal menu */
+.link.is-on {
+  color: var(--bg);
+  background: var(--accent);
+}
+.link.is-on svg { fill: currentColor; }
+.link.is-on .link-host { color: color-mix(in srgb, var(--bg) 82%, var(--accent)); }
+.link:active { background: var(--accent-strong); }
+.link:focus-visible {
+  outline: 2px dashed currentColor;
+  outline-offset: -5px;
+  border-radius: 0;
 }
 
-main {
-  position: relative;
+/* ---------- prompt ---------- */
+
+.open {
+  grid-area: open;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  min-height: 100svh;
-  padding:
-    0
-    max(1rem, env(safe-area-inset-right))
-    max(1.5rem, env(safe-area-inset-bottom))
-    max(1rem, env(safe-area-inset-left));
-}
-
-/* ---------- the ball (tap it to stop or start the lights) ---------- */
-
-.ball {
-  flex: none;
   margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
+  padding: 0.7rem 1rem 0.8rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.85rem;
+  white-space: pre;
 }
-.ball canvas {
-  display: block;
-  width: calc(96 * var(--ball-px));
-  height: calc(88 * var(--ball-px));
-  image-rendering: pixelated;
+.open-url {
+  overflow: hidden;
+  color: var(--muted);
+  text-overflow: ellipsis;
 }
-.ball:focus-visible {
-  outline: var(--u) dashed var(--focus);
-  outline-offset: calc(-3 * var(--u));
-}
+.open .prompt-glyph { margin-right: 0.6em; }
+.open .cursor { flex: none; }
 
-/* ---------- the floor ---------- */
+/* ---------- wider screens: links left, icon right ---------- */
 
-.floor {
-  display: grid;
-  grid-template-columns: repeat(4, var(--tile-w));
-  grid-auto-rows: minmax(var(--tile-h), auto);
-  gap: calc(3 * var(--u));
-  margin: auto 0;
-  padding: var(--u);
-  list-style: none;
-}
-.floor li { display: grid; }
-
-.floor li:nth-child(7n + 1) { --gel: var(--gel-7); }
-.floor li:nth-child(7n + 2) { --gel: var(--gel-5); }
-.floor li:nth-child(7n + 3) { --gel: var(--gel-1); }
-.floor li:nth-child(7n + 4) { --gel: var(--gel-3); }
-.floor li:nth-child(7n + 5) { --gel: var(--gel-4); }
-.floor li:nth-child(7n + 6) { --gel: var(--gel-2); }
-.floor li:nth-child(7n + 7) { --gel: var(--gel-6); }
-
-.tile {
-  --edge: color-mix(in srgb, var(--gel) 66%, var(--shade));
-  --face: color-mix(in srgb, var(--gel) 92%, var(--shade));
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.75rem;
-  color: var(--ink);
-  background: var(--face);
-  text-decoration: none;
-  /* four shadows that skip the corners make the stepped pixel outline,
-     the same trick as the pixel buttons on the about page */
-  box-shadow:
-    0 calc(-1 * var(--u)) 0 0 var(--edge),
-    calc(-1 * var(--u)) 0 0 0 var(--edge),
-    var(--u) 0 0 0 var(--edge),
-    0 var(--u) 0 0 var(--edge),
-    0 0 2.5rem 0 color-mix(in srgb, var(--gel) 34%, transparent);
-}
-
-/* the lamp under the glass: brighter in the middle, stepped, never blurred */
-.tile::before {
-  content: "";
-  position: absolute;
-  inset: calc(2 * var(--u));
-  background: var(--gel);
-  box-shadow:
-    inset 0 0 0 calc(2 * var(--u)) color-mix(in srgb, var(--gel) 93%, #fff),
-    inset 0 0 0 100vmax color-mix(in srgb, var(--gel) 76%, #fff);
-  animation: pulse 4.2s steps(6, jump-none) infinite alternate;
-}
-.floor li:nth-child(3n + 2) .tile::before { animation-delay: -1.4s; }
-.floor li:nth-child(3n + 3) .tile::before { animation-delay: -2.8s; }
-.floor li:nth-child(2n) .tile::before { animation-direction: alternate-reverse; }
-
-@keyframes pulse {
-  from { opacity: 0.1; }
-  to { opacity: 0.9; }
-}
-
-.icon,
-.name {
-  position: relative;
-}
-.icon {
-  width: var(--icon);
-  height: var(--icon);
-  fill: currentColor;
-}
-.name {
-  font-size: 1.625rem;
-  line-height: 1;
-  text-align: center;
-}
-
-.tile:hover::before,
-.tile:focus-visible::before { animation: none; opacity: 1; }
-.tile .icon { transition: transform 0.12s steps(2, end); }
-.tile:hover .icon,
-.tile:focus-visible .icon { transform: translateY(calc(-2 * var(--u))); }
-.tile:active { transform: translateY(var(--u)); }
-.tile:focus-visible {
-  outline: var(--u) solid var(--focus);
-  outline-offset: calc(2 * var(--u));
-  z-index: 1;
-}
-
-.spare {
-  background: var(--spare);
-  box-shadow:
-    0 calc(-1 * var(--u)) 0 0 var(--spare-edge),
-    calc(-1 * var(--u)) 0 0 0 var(--spare-edge),
-    var(--u) 0 0 0 var(--spare-edge),
-    0 var(--u) 0 0 var(--spare-edge);
-}
-
-/* lights stopped: from the ball, or because the device asks for less motion */
-.still .tile::before { animation: none; opacity: 0.6; }
-@media (prefers-reduced-motion: reduce) {
-  html:not(.moving) .tile::before { animation: none; opacity: 0.6; }
-  .tile .icon { transition: none; }
-}
-
-/* ---------- screen sizes ---------- */
-
-/* phones and narrow windows: two columns */
-@media (max-width: 43rem) {
-  :root {
-    --ball-px: 2px;
-    --icon: 48px;
-    --tile-w: minmax(0, 1fr);
-    --tile-h: clamp(6rem, 15.5svh, 9rem);
+@media (min-width: 44rem) {
+  .socials {
+    --row: clamp(2.75rem, 7svh, 4rem);
+    flex: none;
+    grid-template:
+      "bar bar" auto
+      "title stage" auto
+      "links stage" 1fr
+      "open open" auto / minmax(0, 1fr) minmax(0, 1fr);
+    max-width: 58rem;
   }
-  .floor {
-    grid-template-columns: repeat(2, var(--tile-w));
-    width: 100%;
-    max-width: 28rem;
+  .stage { border-left: 1px solid var(--border); }
+  .socials h1 {
+    grid-area: title;
+    padding: 1.4rem 1.25rem 1.1rem;
+    font-size: 3.4rem;
   }
-  .spare:not(.spare-narrow) { display: none; }
+  .link, .open { padding-inline: 1.25rem; }
 }
 
-/* short windows, landscape phones */
-@media (min-width: 43.01rem) and (max-height: 34rem) {
-  :root {
-    --ball-px: 2px;
-    --icon: 48px;
-    --tile-h: clamp(5.5rem, 26svh, 8rem);
+/* landscape phones: the handle moves back onto the icon's side */
+@media (min-width: 44rem) and (max-height: 32rem) {
+  .socials {
+    grid-template:
+      "bar bar" auto
+      "links stage" 1fr
+      "open open" auto / minmax(0, 1fr) minmax(0, 1fr);
   }
-}
-@media (max-height: 26rem) {
-  :root { --ball-px: 1px; }
+  .socials h1 { grid-area: stage; padding: 0 1.25rem 0.8rem; font-size: 2.6rem; }
+  .links { border-top: 0; }
 }
 
-/* laptops and desktops, then very large screens */
-@media (min-width: 64rem) and (min-height: 48rem) {
-  :root { --ball-px: 4px; --icon: 80px; }
-  .name { font-size: 2rem; }
-}
-@media (min-width: 100rem) and (min-height: 75rem) {
-  :root {
-    --u: 6px;
-    --ball-px: 6px;
-    --icon: 128px;
-    --tile-w: clamp(15rem, 19vw, 26rem);
-    --tile-h: clamp(13rem, 24svh, 24rem);
-  }
-  .name { font-size: 2.75rem; }
+/* big monitors */
+@media (min-width: 110rem) and (min-height: 62rem) {
+  html { font-size: 137.5%; }
+  .socials { --icon: 48px; }
 }
