@@ -25,11 +25,15 @@ description: "Everywhere to find hutgrabber."
   <meta property="og:title" content="{{ pageTitle }}">
   <meta property="og:description" content="{{ description }}">
   <meta property="og:url" content="{{ site.url }}{{ page.url }}">
-  <meta property="og:image" content="{{ site.url }}/assets/images/og-card.png">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="{{ site.url }}{% socialCard links, site %}">
+  <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{{ site.author.handle }}'s badge next to the logos of {{ links | length }} sites">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="{{ site.author.twitter }}">
+  <meta name="twitter:creator" content="{{ site.author.twitter }}">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/images/icon-192.png">
   <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">

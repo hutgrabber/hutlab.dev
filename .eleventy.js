@@ -6,6 +6,7 @@ import headingIds from "./lib/markdown-heading-ids.js";
 import carousel from "./lib/markdown-carousel.js";
 import { flushCache } from "./lib/bookmark-meta.js";
 import { resolveEmbedCard } from "./lib/embed-cards.js";
+import { socialCard } from "./lib/social-card.js";
 import { FLAVORS, parseSocials, resolveSocials, socialsColumns } from "./lib/social-icons.js";
 
 export default function (eleventyConfig) {
@@ -145,6 +146,7 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter("resolveSocials", resolveSocials);
   eleventyConfig.addFilter("socialsColumns", socialsColumns);
   eleventyConfig.addGlobalData("flavors", FLAVORS);
+  eleventyConfig.addAsyncShortcode("socialCard", socialCard);
 
   eleventyConfig.addFilter("isoDate", (date) => new Date(date).toISOString());
 

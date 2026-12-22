@@ -379,6 +379,10 @@ with a warning on the deploy's page under Actions. If the file can't be read at 
 deploy fails and the live page stays as it was. This list is separate from the buttons
 on the About page and from the `*.hutlab.dev` redirects in Cloudflare.
 
+The picture that shows up when `/socials` is shared in a chat or a post is drawn from the
+same list on every deploy (`lib/social-card.js`). Apps keep the previews they have already
+made, so a new link only shows in posts and messages sent after that.
+
 **Search** — nothing to maintain. The index (`/search.json`) is rebuilt from all
 posts on every deploy; the homepage search box covers titles, tags, descriptions,
 and full post text.
