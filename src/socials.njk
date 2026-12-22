@@ -68,11 +68,19 @@ description: "Everywhere to find hutgrabber."
     <symbol id="turn" viewBox="0 0 24 24">
       <path d="M4 10.5A8 8 0 0 1 18.5 7M20 13.5A8 8 0 0 1 5.5 17M19 3v4.5h-4.5M5 21v-4.5h4.5"/>
     </symbol>
+    <symbol id="arrow" viewBox="0 0 24 24">
+      <path d="M20 12H5M11 5l-7 7 7 7"/>
+    </symbol>
   </svg>
 
   <div class="field" aria-hidden="true"><canvas></canvas></div>
 
   <main style="--columns-wide: {{ columns.wide }}; --columns-phone: {{ columns.phone }}; --columns-sideways: {{ columns.sideways }}">
+    <a class="back-link" href="/" aria-label="Back to the blog">
+      <span class="arrow" aria-hidden="true"><svg><use href="#arrow"/></svg></span>
+      <span><span class="long">back to the </span>blog</span>
+    </a>
+
     <header class="lanyard">
       <svg class="strap" aria-hidden="true">
         <path/>
